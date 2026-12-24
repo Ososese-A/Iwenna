@@ -75,8 +75,8 @@ def compose(run, companies, tenders, closing):
             text.append("\n" + "\n".join([first, *rest, lead["source_url"]]))
             html.append(
                 '<div style="margin:0 0 18px">'
-                f"<b>{escape(first)}</b><br>"
-                + "<br>".join(escape(line) for line in rest)
+                f"<b>{escape(first)}</b><br>\n"
+                + "<br>\n".join(escape(line) for line in rest)
                 + f'<br><a href="{escape(lead["source_url"], quote=True)}">Open the source</a></div>'
             )
     if not any(leads for _, leads, _ in sections):
@@ -86,9 +86,11 @@ def compose(run, companies, tenders, closing):
     subject += count(tenders, "tender", "tenders")
     if problems(run):
         subject += " (a problem needs a look)"
+    lines = "\n".join(html)
+    # Mail servers refuse a message with a line over 998 characters, so every item gets its own.
     page = (
         '<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#1f2a24;'
-        f'max-width:640px">{"".join(html)}</div>'
+        f'max-width:640px">{lines}</div>'
     )
     return subject, "\n".join(text).strip(), page
 

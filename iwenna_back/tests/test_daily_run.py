@@ -148,6 +148,15 @@ def test_html_from_a_notice_is_shown_as_text(app):
     assert "<script>" not in sent[0].html
 
 
+def test_a_full_email_has_no_line_that_mail_servers_refuse(app):
+    for number in range(1, 13):
+        lead_model.save(make_lead(number, title="Building & fitting " * 21))
+    run = run_model.find(run_model.start("manual"))
+    with mail.record_messages() as sent:
+        digest.send_daily(run)
+    assert max(len(line) for line in sent[0].as_bytes().splitlines()) < 998
+
+
 def test_finished_contracts_leave_the_list(app):
     lead_model.save(make_lead(ends_at=utcnow() - timedelta(hours=1)))
     jobs.daily_run(sources=[])

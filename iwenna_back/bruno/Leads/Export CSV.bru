@@ -1,0 +1,15 @@
+meta {
+  name: Export CSV
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{baseUrl}}/leads/export?kind=company&show=worth_it
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}

@@ -1,0 +1,21 @@
+meta {
+  name: Switch model
+  type: http
+  seq: 9
+}
+
+patch {
+  url: {{baseUrl}}/settings
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "model": "small"
+  }
+}

@@ -1,0 +1,22 @@
+meta {
+  name: Set a verdict
+  type: http
+  seq: 4
+}
+
+patch {
+  url: {{baseUrl}}/leads/LEAD_ID
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "verdict": "worth_it",
+    "note": "Call them"
+  }
+}

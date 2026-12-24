@@ -1,0 +1,15 @@
+meta {
+  name: List companies
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/leads?kind=company&show=best&page=1
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}

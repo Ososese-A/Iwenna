@@ -1,0 +1,15 @@
+meta {
+  name: Download a model
+  type: http
+  seq: 10
+}
+
+post {
+  url: {{baseUrl}}/models/small/download
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}

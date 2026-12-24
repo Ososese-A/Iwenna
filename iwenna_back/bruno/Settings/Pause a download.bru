@@ -1,0 +1,15 @@
+meta {
+  name: Pause a download
+  type: http
+  seq: 11
+}
+
+delete {
+  url: {{baseUrl}}/models/small/download
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}

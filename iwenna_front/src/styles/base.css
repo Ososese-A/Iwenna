@@ -1,0 +1,166 @@
+:root {
+  color-scheme: light dark;
+  --page: light-dark(#ffffff, #121613);
+  --side: light-dark(#f3f6f2, #1a201c);
+  --line: light-dark(#d9e0d9, #303a33);
+  --text: light-dark(#17211b, #e8ede9);
+  --soft: light-dark(#54625a, #a3b0a8);
+  --main: light-dark(#14532d, #8fd3a6);
+  --on_main: light-dark(#ffffff, #0d2416);
+  --pick: light-dark(#e4efe6, #22342a);
+  --amber: light-dark(#8a5300, #f0be62);
+  --red: light-dark(#a02c1c, #ff9d8c);
+  --radius: 6px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--text);
+  font: 400 1rem/1.5 "Instrument Sans Variable", system-ui, sans-serif;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  line-height: 1.2;
+  font-weight: 650;
+  text-wrap: balance;
+}
+
+h1 {
+  font-size: 1.75rem;
+  letter-spacing: -0.02em;
+}
+
+h2 {
+  font-size: 1.25rem;
+}
+
+h3 {
+  font-size: 1rem;
+}
+
+p {
+  margin: 0;
+  max-width: 65ch;
+}
+
+ul,
+ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+a {
+  color: var(--main);
+}
+
+button,
+.button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--page);
+  min-height: 2.5rem;
+  padding: 0.4rem 0.85rem;
+}
+
+input,
+select,
+textarea {
+  border-color: var(--soft);
+}
+
+button,
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 550;
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+button:hover:not(:disabled),
+.button:hover {
+  background: var(--pick);
+}
+
+button:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+
+button.main {
+  background: var(--main);
+  border-color: var(--main);
+  color: var(--on_main);
+}
+
+button.main:hover:not(:disabled) {
+  background: color-mix(in oklab, var(--main), var(--text) 18%);
+}
+
+button.quiet {
+  border-color: transparent;
+  background: transparent;
+  color: var(--soft);
+}
+
+button.danger {
+  border-color: var(--red);
+  color: var(--red);
+}
+
+button.link {
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-decoration: underline;
+}
+
+:focus-visible {
+  outline: 2px solid var(--main);
+  outline-offset: 2px;
+}
+
+h2:focus {
+  outline: none;
+}
+
+progress {
+  width: 100%;
+  height: 0.5rem;
+  accent-color: var(--main);
+}
+
+.muted {
+  color: var(--soft);
+}
+
+.problem {
+  color: var(--red);
+}
+
+.good {
+  color: var(--main);
+}
+
+.empty {
+  padding: 2rem 0;
+  color: var(--soft);
+}

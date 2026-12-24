@@ -1,0 +1,15 @@
+meta {
+  name: Run now
+  type: http
+  seq: 7
+}
+
+post {
+  url: {{baseUrl}}/runs
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}

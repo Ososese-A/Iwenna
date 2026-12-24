@@ -1,0 +1,15 @@
+meta {
+  name: Send a test email
+  type: http
+  seq: 12
+}
+
+post {
+  url: {{baseUrl}}/settings/test-email
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}

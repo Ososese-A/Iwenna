@@ -1,0 +1,77 @@
+.top {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem 2rem;
+  padding: 0.6rem clamp(1rem, 3vw, 2rem);
+  border-bottom: 1px solid var(--line);
+}
+
+.brand {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--main);
+}
+
+.top nav {
+  display: flex;
+  gap: 0.25rem;
+  margin-right: auto;
+}
+
+.top nav a {
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--radius);
+  color: var(--soft);
+  font-weight: 550;
+  text-decoration: none;
+}
+
+.top nav a:hover {
+  color: var(--text);
+}
+
+.top nav a.active {
+  background: var(--pick);
+  color: var(--main);
+}
+
+.page {
+  display: grid;
+  gap: 1rem;
+  max-width: 48rem;
+  padding: 2rem clamp(1rem, 3vw, 2rem) 4rem;
+}
+
+.page > h2 {
+  margin-top: 1.5rem;
+}
+
+.page > button {
+  justify-self: start;
+}
+
+.page_head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+@media (max-width: 40rem) {
+  .top {
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+
+  .top nav {
+    order: 3;
+    width: 100%;
+    margin: 0;
+    justify-content: space-between;
+  }
+
+  .top nav a {
+    padding: 0.5rem 0.5rem;
+  }
+}

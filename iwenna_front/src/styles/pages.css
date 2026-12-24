@@ -1,0 +1,96 @@
+.login {
+  display: grid;
+  gap: 1rem;
+  max-width: 24rem;
+  margin: 0 auto;
+  padding: 18vh 1.25rem 3rem;
+}
+
+.login h1 {
+  color: var(--main);
+  font-size: 2.25rem;
+}
+
+.login form {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.login label {
+  margin-top: 0.6rem;
+  font-weight: 550;
+}
+
+.login button.main {
+  margin-top: 1rem;
+}
+
+.run {
+  display: grid;
+  gap: 0.35rem;
+  padding: 1rem 0;
+  border-top: 1px solid var(--line);
+}
+
+.run h2 {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+  font-size: 1rem;
+}
+
+.run_status {
+  color: var(--main);
+}
+
+.run_status.finished_with_problems {
+  color: var(--amber);
+}
+
+.run_status.failed {
+  color: var(--red);
+}
+
+.models {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
+  gap: 1rem;
+}
+
+.model {
+  display: grid;
+  align-content: start;
+  gap: 0.6rem;
+  padding: 1.1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.model.chosen {
+  border-color: var(--main);
+}
+
+.model h3 {
+  display: flex;
+  justify-content: space-between;
+}
+
+.model_buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.check input {
+  width: 1.1rem;
+  min-height: 1.1rem;
+  height: 1.1rem;
+  accent-color: var(--main);
+}

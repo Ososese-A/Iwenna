@@ -14,9 +14,18 @@ COMPANY_FIT = {
     "unclear": 8,
 }
 TENDER_FIT = {"software": 50, "devices": 18, "services": 12, "supply": 4, "construction": 4}
+PART_FIT = 28
 # Used until the AI has read a lead. GO is goods, CW is works, CS and NC are services.
 GROUP_FIT = {"CW": 30, "GO": 24, "NC": 18, "CS": 18}
 NAIRA_PER = {"NGN": 1, "USD": 1450, "EUR": 1650, "GBP": 1900}
+
+
+def is_match(reading):
+    """
+    True when the AI found something Umaemi could do. A tender counts if either the kind of work
+    or the offer says so, because a missed tender costs more than an extra one on the list.
+    """
+    return reading["offer"] != "none" or reading["work_type"] == "software"
 
 
 def days_between(later, earlier):
@@ -83,6 +92,8 @@ def tender_reasons(lead, reading, now):
     if reading:
         fit = TENDER_FIT.get(reading["work_type"], 2)
         fit_text = f"The work is mainly {reading['work_type']}"
+        if fit < PART_FIT and is_match(reading):
+            fit, fit_text = PART_FIT, "Part of the work looks like software"
     else:
         fit, fit_text = 10, "The AI has not read it yet"
     interest = lead["notice_type"] == "Request for Expression of Interest"

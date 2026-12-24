@@ -9,6 +9,7 @@ from app.routes.common import as_text, data_response, error_response, json_body
 from app.services.export import leads_csv
 from app.services.scoring import best_per_company
 from app.utils.prompt_action import OFFERS
+from app.utils.score_action import is_match
 
 PAGE_SIZE = 25
 NOTE_LIMIT = 2000
@@ -87,11 +88,7 @@ def matching_leads(args):
 def is_best(lead):
     if lead["verdict"] == "not_worth_it":
         return False
-    if not lead["reading"]:
-        return True
-    if lead["kind"] == "tender":
-        return lead["reading"]["work_type"] == "software"
-    return lead["reading"]["offer"] != "none"
+    return not lead["reading"] or is_match(lead["reading"])
 
 
 def search_text(lead):

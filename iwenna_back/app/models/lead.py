@@ -66,9 +66,24 @@ def open_leads(**filters):
 
 
 def unread(limit):
-    query = {"status": "open", "reading": None, "read_failures": {"$lt": 3}}
-    query["verdict"] = {"$ne": "not_worth_it"}
-    return list(mongo.db.leads.find(query).sort("score", -1).limit(limit))
+    """
+    What the AI should read next. Tenders have deadlines and filings are few, so they go first,
+    but only up to half the limit. The best companies fill the rest.
+    """
+    query = {
+        "status": "open",
+        "reading": None,
+        "read_failures": {"$lt": 3},
+        "verdict": {"$ne": "not_worth_it"},
+    }
+    leads = list(mongo.db.leads.find(query).sort("score", -1))
+    first = [lead for lead in leads if is_urgent(lead)][: max(1, limit // 2)]
+    rest = [lead for lead in leads if not is_urgent(lead)]
+    return (first + rest)[:limit]
+
+
+def is_urgent(lead):
+    return lead["kind"] == "tender" or lead["source"] == "sec"
 
 
 def find(lead_id):

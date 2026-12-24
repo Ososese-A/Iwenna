@@ -75,7 +75,7 @@ def test_companies_are_grouped_and_sorted(http, headers):
 
 def test_best_hides_what_does_not_fit_and_all_shows_it(http, headers):
     add(make_tender(1), reading=SOFTWARE)
-    add(make_tender(2), reading={**SOFTWARE, "work_type": "construction"})
+    add(make_tender(2), reading={**SOFTWARE, "work_type": "supply", "offer": "none"})
     best = http.get("/api/leads?kind=tender", headers=headers).json
     everything = http.get("/api/leads?kind=tender&show=all", headers=headers).json
     assert (best["meta"]["total"], everything["meta"]["total"]) == (1, 2)

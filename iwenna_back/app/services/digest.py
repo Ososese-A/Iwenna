@@ -10,6 +10,7 @@ from app.models import lead as lead_model
 from app.models import setting
 from app.services.scoring import best_per_company
 from app.utils.prompt_action import OFFERS
+from app.utils.score_action import is_match
 from app.utils.time_action import long_date, utcnow
 
 TOP = 10
@@ -24,7 +25,7 @@ def pick_leads():
     new = [
         lead
         for lead in lead_model.open_leads(emailed_at=None, verdict="to_mark")
-        if not lead["reading"] or is_useful(lead)
+        if not lead["reading"] or is_match(lead["reading"])
     ]
     companies = best_per_company([lead for lead in new if lead["kind"] == "company"])[:TOP]
     tenders = [lead for lead in new if lead["kind"] == "tender" and lead["reading"]][:TOP]
@@ -34,16 +35,13 @@ def pick_leads():
         for lead in lead_model.open_leads(kind="tender", reminded_at=None)
         if lead["ends_at"] <= now + REMIND_WITHIN
         and lead["_id"] not in shown
-        and (lead["verdict"] in ("worth_it", "maybe") or (lead["reading"] and is_useful(lead)))
+        and (
+            lead["verdict"] in ("worth_it", "maybe")
+            or (lead["reading"] and is_match(lead["reading"]))
+        )
         and lead["verdict"] != "not_worth_it"
     ]
     return companies, tenders, closing
-
-
-def is_useful(lead):
-    if lead["kind"] == "tender":
-        return lead["reading"]["work_type"] == "software"
-    return lead["reading"]["offer"] != "none"
 
 
 def problems(run):

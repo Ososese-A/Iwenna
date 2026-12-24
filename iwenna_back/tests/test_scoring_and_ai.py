@@ -35,8 +35,15 @@ def test_more_time_and_a_newer_award_score_higher():
 
 
 def test_software_tender_beats_every_other_tender():
-    building = {**SOFTWARE, "work_type": "construction"}
+    building = {**SOFTWARE, "work_type": "construction", "offer": "none"}
     assert score(make_tender(), SOFTWARE) >= 90 > 60 > score(make_tender(), building)
+
+
+def test_a_tender_with_some_software_scores_between_the_two():
+    part = {**SOFTWARE, "work_type": "services"}
+    none = {**part, "offer": "none"}
+    tender = make_tender()
+    assert score(tender, none) < score(tender, part) < score(tender, SOFTWARE)
 
 
 def answer(**changes):
@@ -81,3 +88,11 @@ def test_verdicts_move_scores_a_little_after_three_companies(app):
     assert scoring.learn_taste() == {}
     lead_model.set_verdict(leads[2], "worth_it")
     assert scoring.learn_taste() == {("company", "construction"): 10}
+
+
+def test_tenders_are_read_first_but_leave_room_for_companies(app):
+    for number in range(1, 5):
+        lead_model.save(make_lead(number))
+        lead_model.save(make_tender(number))
+    scoring.rescore()
+    assert [lead["kind"] for lead in lead_model.unread(4)] == ["tender"] * 2 + ["company"] * 2

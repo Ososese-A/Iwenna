@@ -110,7 +110,7 @@ def read_new_leads(run_id):
     if not leads:
         return ""
     # Leads of one kind share their instructions, which the AI keeps in memory between them.
-    leads.sort(key=lambda lead: (lead["kind"], lead["source"]))
+    leads.sort(key=lambda lead: (lead["kind"] == "company", lead["source"]))
     model = ai.chosen_model()
     if not model:
         return "No AI model is downloaded yet. Download one in Settings."

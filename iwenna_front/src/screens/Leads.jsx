@@ -16,7 +16,7 @@ const SHOW = {
     ["all", "Everything"],
   ],
   tender: [
-    ["best", "Software work"],
+    ["best", "Best matches"],
     ["to_mark", "To mark"],
     ["worth_it", "Worth it"],
     ["maybe", "Maybe"],

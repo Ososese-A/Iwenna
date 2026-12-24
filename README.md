@@ -34,7 +34,8 @@ You need Windows 10 or 11, 16 GB of memory and about 15 GB of free space.
 
 4. In **Settings**, download a model. The large one (5.6 GB) sorts better. The small one (2.7 GB)
    is lighter. You can have both and switch whenever you like.
-5. In **Runs**, press **Run now**.
+5. In **Runs**, press **Run now**. The first runs take up to an hour, because there are hundreds of
+   leads and the AI reads at most 120 at a time. After about three runs only new ones are left.
 
 To run it every weekday at 7:00 without opening anything:
 

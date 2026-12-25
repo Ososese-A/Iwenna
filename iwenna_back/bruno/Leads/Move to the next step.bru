@@ -1,5 +1,5 @@
 meta {
-  name: Set a verdict
+  name: Move to the next step
   type: http
   seq: 4
 }
@@ -16,7 +16,8 @@ auth:bearer {
 
 body:json {
   {
-    "verdict": "worth_it",
+    "stage": "contacted",
+    "contact": "0803 123 4567",
     "note": "Call them"
   }
 }

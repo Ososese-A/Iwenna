@@ -1,4 +1,4 @@
-"""The daily run. The schedule and the Run now button both use it."""
+"""The daily run. The schedule and the Look now button both use it."""
 
 import logging
 import subprocess

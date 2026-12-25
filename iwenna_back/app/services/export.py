@@ -1,7 +1,8 @@
 import csv
 import io
 
-from app.utils.prompt_action import OFFERS
+from app.utils.guide_action import headline
+from app.utils.offers import offer_name
 
 COLUMNS = (
     "company", "website", "country", "signal", "source_link", "signal_date", "score",
@@ -15,18 +16,15 @@ def safe_cell(value):
     return f"'{value}" if value[:1] in {"=", "+", "-", "@", "\t", "\r"} else value
 
 
-def offer_text(lead):
-    offer = (lead["reading"] or {}).get("offer", "none")
-    return "" if offer == "none" else OFFERS[offer]
-
-
 def leads_csv(leads):
     """The file for outreach. It holds companies only: no names of people and no addresses."""
     output = io.StringIO(newline="")
     writer = csv.writer(output)
     writer.writerow(COLUMNS)
     for lead in leads:
-        signal = f"{lead['signal']} {lead['title']}" if lead["kind"] == "company" else lead["title"]
+        signal = (
+            f"{lead['signal']} {headline(lead)}" if lead["kind"] == "company" else headline(lead)
+        )
         row = (
             lead["company"],
             lead["website"],
@@ -35,7 +33,7 @@ def leads_csv(leads):
             lead["source_url"],
             lead["signal_date"].date().isoformat() if lead["signal_date"] else "",
             lead["score"],
-            offer_text(lead),
+            offer_name(lead["reading"]),
             "IT or finance" if lead["source"] == "sec" else "Projects or operations",
         )
         writer.writerow([safe_cell(value) for value in row])

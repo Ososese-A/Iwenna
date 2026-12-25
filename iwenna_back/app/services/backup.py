@@ -6,6 +6,7 @@ from bson import json_util
 from flask import current_app
 
 from app.extensions import mongo
+from app.models import lead as lead_model
 
 COLLECTIONS = ("users", "leads", "runs", "settings")
 KEEP = 14
@@ -36,6 +37,8 @@ def restore(path):
         mongo.db[name].delete_many({})
         if items:
             mongo.db[name].insert_many(items)
+    # A backup from the first version has no steps yet.
+    lead_model.add_stages()
     # A backup is made during a run, so that run comes back as unfinished.
     mongo.db.runs.update_many(
         {"lock": "running"},

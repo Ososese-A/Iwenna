@@ -4,7 +4,7 @@ import requests
 
 
 class Source_Error(Exception):
-    """A source could not be read. The message is shown on the Runs screen and in the email."""
+    """A source could not be read. The message is shown in Settings and in the email."""
 
 
 class Source_base:

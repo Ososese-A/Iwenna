@@ -59,7 +59,8 @@ def test_a_run_collects_reads_scores_backs_up_and_emails(app, reader):
     assert run["sources"][0]["new"] == 2
     assert (run["reads_done"], run["reads_total"]) == (2, 2)
     assert len(sent) == 1
-    assert "Builder 1 Ltd" in sent[0].body and "student records" in sent[0].html
+    assert "Sell them: A site progress app" in sent[0].body
+    assert "Build a system for student records" in sent[0].html
     assert sent[0].recipients == ["contact@umaemi.com"]
     assert all(lead["score"] > 50 for lead in lead_model.open_leads())
 
@@ -137,20 +138,36 @@ def test_a_tender_gets_one_reminder_before_it_closes(app):
     with mail.record_messages() as sent:
         digest.send_daily(run)
         digest.send_daily(run)
-    assert ["closing within" in message.body.lower() for message in sent] == [True, False]
+    assert ["close within 7 days" in message.body.lower() for message in sent] == [True, False]
+
+
+def test_the_email_reminds_about_a_company_that_did_not_answer(app):
+    lead_model.save(make_lead())
+    lead = lead_model.open_leads()[0]
+    lead_model.set_stage(lead, "contacted")
+    run = run_model.find(run_model.start("manual"))
+    with mail.record_messages() as sent:
+        digest.send_daily(run)
+        lead_model.set_fields(lead["_id"], follow_up_at=utcnow() - timedelta(hours=1))
+        digest.send_daily(run)
+    assert ["Builder 1 Ltd" in message.body for message in sent] == [False, True]
 
 
 def test_html_from_a_notice_is_shown_as_text(app):
     lead_model.save(make_lead(company="<script>x</script> Ltd"))
+    lead_model.set_fields(lead_model.open_leads()[0]["_id"], reading=READING)
     run = run_model.find(run_model.start("manual"))
     with mail.record_messages() as sent:
         digest.send_daily(run)
+    assert "&lt;script&gt;" in sent[0].html
     assert "<script>" not in sent[0].html
 
 
 def test_a_full_email_has_no_line_that_mail_servers_refuse(app):
     for number in range(1, 13):
-        lead_model.save(make_lead(number, title="Building & fitting " * 21))
+        lead_model.save(make_tender(number, title="Building & fitting " * 21))
+    for lead in lead_model.open_leads():
+        lead_model.set_fields(lead["_id"], reading={**SOFTWARE, "summary": ""}, stage="preparing")
     run = run_model.find(run_model.start("manual"))
     with mail.record_messages() as sent:
         digest.send_daily(run)
@@ -163,22 +180,48 @@ def test_finished_contracts_leave_the_list(app):
     assert lead_model.open_leads() == []
 
 
-def test_new_facts_keep_the_verdict_note_and_reading(app):
+def test_work_in_progress_stays_after_the_contract_ends(app):
+    lead_model.save(make_lead(ends_at=utcnow() - timedelta(hours=1)))
+    lead_model.set_stage(lead_model.open_leads()[0], "talking")
+    jobs.daily_run(sources=[])
+    assert len(lead_model.open_leads()) == 1
+
+
+def test_new_facts_keep_what_umaemi_wrote(app):
     lead_model.save(make_lead())
     lead = lead_model.open_leads()[0]
-    lead_model.set_verdict(lead, "worth_it")
-    lead_model.set_fields(lead["_id"], note="Call them", reading=READING)
+    lead_model.set_stage(lead, "contacted")
+    lead_model.save_own_work(lead, note="Call them", contact="0803")
+    lead_model.set_fields(lead["_id"], reading=READING)
     assert lead_model.save(make_lead(amount=1.0)) is False
     lead = lead_model.open_leads()[0]
-    assert (lead["verdict"], lead["note"], lead["amount"]) == ("worth_it", "Call them", 1.0)
+    assert (lead["stage"], lead["note"], lead["amount"]) == ("contacted", "Call them", 1.0)
     assert lead["reading"] == READING
 
 
-def test_a_refused_company_stays_refused(app):
+def test_the_next_contract_of_a_company_starts_where_umaemi_is(app):
     lead_model.save(make_lead(1, company="Same Ltd"))
-    lead_model.set_verdict(lead_model.open_leads()[0], "not_worth_it")
+    lead = lead_model.open_leads()[0]
+    lead_model.save_own_work(lead, contact="0803")
+    lead_model.set_stage(lead, "skipped")
     lead_model.save(make_lead(2, company="SAME LIMITED"))
-    assert {lead["verdict"] for lead in lead_model.open_leads()} == {"not_worth_it"}
+    found = {(lead["stage"], lead["contact"]) for lead in lead_model.open_leads()}
+    assert found == {("skipped", "0803")}
+
+
+def test_leads_from_the_first_version_move_over_and_are_read_again(app, db):
+    lead_model.save(make_lead(1))
+    lead_model.save(make_lead(2))
+    old = {"quote": "x", "work_type": "construction", "offer": "none", "model": "large"}
+    gone = dict.fromkeys(("stage", "stage_at", "follow_up_at", "follow_ups", "contact"), "")
+    db.leads.update_many({}, {"$unset": gone, "$set": {"reading": old, "note": "Kept"}})
+    db.leads.update_one({"key": make_lead(1)["key"]}, {"$set": {"verdict": "not_worth_it"}})
+    db.leads.update_one({"key": make_lead(2)["key"]}, {"$set": {"verdict": "worth_it"}})
+    lead_model.create_indexes()
+    leads = {lead["key"]: lead for lead in lead_model.open_leads()}
+    assert [leads[make_lead(n)["key"]]["stage"] for n in (1, 2)] == ["skipped", "new"]
+    assert all(lead["note"] == "Kept" and "verdict" not in lead for lead in leads.values())
+    assert [lead["key"] for lead in lead_model.unread(5)] == [make_lead(2)["key"]]
 
 
 def test_a_backup_brings_everything_back(app, db):

@@ -9,19 +9,19 @@ MOST_TASTE = 10
 
 def learn_taste():
     """
-    Turn past verdicts into a small push up or down for each kind of work.
-    It needs at least 3 verdicts on a kind of work, and never moves a score more than 10 points.
+    Turn what Umaemi contacted or skipped into a small push up or down for each kind of work.
+    It needs at least 3 choices on a kind of work, and never moves a score more than 10 points.
     """
     votes = {}
-    for lead in lead_model.marked():
+    for lead in lead_model.chosen():
         group = (lead["kind"], lead["reading"]["work_type"])
-        votes.setdefault(group, {})[lead["company_key"] or lead["_id"]] = lead["verdict"]
+        votes.setdefault(group, {})[lead["company_key"] or lead["_id"]] = lead["stage"] == "skipped"
     taste = {}
     for group, companies in votes.items():
         counts = Counter(companies.values())
         total = sum(counts.values())
         if total >= 3:
-            share = (counts["worth_it"] - counts["not_worth_it"]) / total
+            share = (counts[False] - counts[True]) / total
             taste[group] = round(share * MOST_TASTE)
     return taste
 
@@ -42,12 +42,10 @@ def rescore():
 
 
 def best_per_company(leads):
-    """Keep the best lead of each company, and count the others."""
+    """Keep the best lead of each company. Tenders all stay."""
     kept = {}
     for lead in leads:
-        key = lead["company_key"] or str(lead["_id"])
-        if key in kept:
-            kept[key]["company_contracts"] += 1
-        else:
-            kept[key] = {**lead, "company_contracts": 1}
+        is_company = lead["kind"] == "company" and lead["company_key"]
+        key = lead["company_key"] if is_company else str(lead["_id"])
+        kept.setdefault(key, lead)
     return list(kept.values())

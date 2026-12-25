@@ -32,7 +32,7 @@
   border-top: 1px solid var(--line);
 }
 
-.run h2 {
+.run h3 {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
@@ -93,4 +93,9 @@
   min-height: 1.1rem;
   height: 1.1rem;
   accent-color: var(--main);
+}
+
+.mark {
+  color: var(--main);
+  font-size: 0.875rem;
 }

@@ -18,6 +18,8 @@ def add(*leads, reading=None):
 @pytest.mark.parametrize(
     ("method", "path"),
     [
+        ("get", "/api/today"),
+        ("get", "/api/offers"),
         ("get", "/api/leads"),
         ("get", "/api/leads/export"),
         ("get", "/api/leads/507f1f77bcf86cd799439011"),
@@ -66,19 +68,19 @@ def test_companies_are_grouped_and_sorted(http, headers):
     add(make_lead(1, company="Two Ltd"), make_lead(2, company="TWO LIMITED"), reading=READING)
     add(make_lead(3, company="Late Ltd", amount=None, group="CS"), reading=None)
     answer = http.get("/api/leads?kind=company", headers=headers).json
-    assert [lead["company_contracts"] for lead in answer["data"]] == [2, 1]
+    assert [lead["company"] for lead in answer["data"]] == ["Two Ltd", "Late Ltd"]
     assert answer["meta"]["total"] == 2
     detail = http.get(f"/api/leads/{answer['data'][0]['id']}", headers=headers).json["data"]
     assert len(detail["same_company"]) == 1
     assert detail["score"] == sum(reason["points"] for reason in detail["score_reasons"])
 
 
-def test_best_hides_what_does_not_fit_and_all_shows_it(http, headers):
+def test_the_list_hides_what_does_not_fit_and_all_shows_it(http, headers):
     add(make_tender(1), reading=SOFTWARE)
     add(make_tender(2), reading={**SOFTWARE, "work_type": "supply", "offer": "none"})
-    best = http.get("/api/leads?kind=tender", headers=headers).json
+    fitting = http.get("/api/leads?kind=tender", headers=headers).json
     everything = http.get("/api/leads?kind=tender&show=all", headers=headers).json
-    assert (best["meta"]["total"], everything["meta"]["total"]) == (1, 2)
+    assert (fitting["meta"]["total"], everything["meta"]["total"]) == (1, 2)
 
 
 def test_search_and_odd_values_do_not_break_the_list(http, headers):
@@ -87,13 +89,44 @@ def test_search_and_odd_values_do_not_break_the_list(http, headers):
     assert [lead["company"] for lead in found["data"]] == ["Zed (Water) Ltd"]
 
 
-def test_verdict_and_note(http, headers):
-    add(make_lead())
+def test_steps_contact_and_note(http, headers):
+    add(make_lead(), reading=READING)
     path = f"/api/leads/{lead_model.open_leads()[0]['_id']}"
-    saved = http.patch(path, headers=headers, json={"verdict": "maybe", "note": " Call "}).json
-    assert (saved["data"]["verdict"], saved["data"]["note"]) == ("maybe", "Call")
-    assert http.patch(path, headers=headers, json={"verdict": {"$ne": 1}}).status_code == 422
+    body = {"stage": "contacted", "note": " Call ", "contact": " 0803 "}
+    saved = http.patch(path, headers=headers, json=body).json["data"]
+    assert (saved["stage"], saved["note"], saved["contact"]) == ("contacted", "Call", "0803")
+    assert saved["follow_up_at"] and saved["follow_ups"] == 0
+    again = http.patch(path, headers=headers, json={"stage": "contacted"}).json["data"]
+    assert again["follow_ups"] == 1
+    for bad in ({"stage": {"$ne": 1}}, {"stage": "sent"}, {"note": 5}, {"contact": "x" * 201}):
+        assert http.patch(path, headers=headers, json=bad).status_code == 422
     assert http.get("/api/leads/not-an-id", headers=headers).status_code == 404
+
+
+def test_today_shows_a_few_companies_from_different_jobs(http, headers):
+    leads = [make_lead(n, reference="Schools" if n < 4 else f"Job {n}") for n in range(1, 8)]
+    add(*leads, make_tender(1), reading=READING)
+    add(make_lead(8, reference="Unread"), reading=None)
+    today = http.get("/api/today", headers=headers).json["data"]
+    companies = {lead["company"] for lead in today["companies"]}
+    assert len(companies) == 3
+    assert len(companies & {f"Builder {n} Ltd" for n in (1, 2, 3)}) <= 1
+    assert "Builder 8 Ltd" not in companies
+    assert today["follow_up"] == today["talking"] == []
+
+
+def test_today_brings_back_what_is_waiting(http, headers):
+    from app.utils.time_action import utcnow
+
+    add(make_lead(1), make_lead(2), reading=READING)
+    first, second = lead_model.open_leads()
+    lead_model.set_stage(first, "contacted")
+    lead_model.set_stage(second, "talking")
+    today = http.get("/api/today", headers=headers).json["data"]
+    assert (len(today["follow_up"]), len(today["talking"])) == (0, 1)
+    assert today["progress"] == {"contacted": 1, "talking": 1, "sent": 0, "won": 0}
+    lead_model.set_fields(first["_id"], follow_up_at=utcnow())
+    assert len(http.get("/api/today", headers=headers).json["data"]["follow_up"]) == 1
 
 
 def test_export_has_the_agreed_columns_and_is_safe_in_excel(http, headers):
@@ -105,7 +138,7 @@ def test_export_has_the_agreed_columns_and_is_safe_in_excel(http, headers):
         "suggested_offer", "contact_department",
     ]  # fmt: skip
     assert rows[0]["company"] == "'=HYPERLINK(1)"
-    assert rows[0]["suggested_offer"] == "Site progress reporting"
+    assert rows[0]["suggested_offer"] == "A site progress app"
 
 
 def test_run_now_starts_one_run(http, headers, monkeypatch):

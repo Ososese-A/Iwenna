@@ -1,0 +1,15 @@
+meta {
+  name: What Umaemi can sell
+  type: http
+  seq: 7
+}
+
+get {
+  url: {{baseUrl}}/offers
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}

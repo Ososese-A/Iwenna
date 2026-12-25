@@ -28,6 +28,11 @@ def is_match(reading):
     return reading["offer"] != "none" or reading["work_type"] == "software"
 
 
+def match_word(score):
+    """A word is easier to read than a number."""
+    return "Strong match" if score >= 75 else "Good match" if score >= 50 else "Weak match"
+
+
 def days_between(later, earlier):
     return (later - earlier).days if later and earlier else None
 
@@ -48,7 +53,7 @@ def score_lead(lead, now, company_contracts=1, taste=0):
     else:
         reasons = award_reasons(lead, reading, now, company_contracts)
     if taste:
-        reasons.append({"text": "Your past verdicts on this kind of lead", "points": taste})
+        reasons.append({"text": "You often choose or skip this kind", "points": taste})
     total = sum(reason["points"] for reason in reasons)
     return max(0, min(100, total)), [reason for reason in reasons if reason["points"]]
 

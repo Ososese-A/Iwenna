@@ -3,9 +3,10 @@ import { NavLink, Outlet } from "react-router-dom";
 import { logOut } from "../utils/api_action";
 
 const LINKS = [
+  ["/today", "Today"],
   ["/companies", "Companies"],
-  ["/tenders", "Tenders"],
-  ["/runs", "Runs"],
+  ["/tenders", "Open jobs"],
+  ["/how-it-works", "How it works"],
   ["/settings", "Settings"],
 ];
 

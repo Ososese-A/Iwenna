@@ -12,7 +12,7 @@ const STATUS = {
 };
 const EMAIL = { sent: "Email sent", failed: "The email did not leave", off: "Email is off" };
 
-export default function Runs() {
+export default function Updates() {
   const { answer, error, load } = useLoad("/runs");
   const [waiting, setWaiting] = useState(null);
   const [problem, setProblem] = useState("");
@@ -35,39 +35,35 @@ export default function Runs() {
   }
 
   return (
-    <section className="page" aria-labelledby="runs_title">
-      <div className="page_head">
-        <h1 id="runs_title">Runs</h1>
-        <button
-          type="button"
-          className="main"
-          onClick={start}
-          disabled={!answer || running || starting}
-        >
-          {running ? "Running" : starting ? "Starting…" : "Run now"}
-        </button>
-      </div>
+    <>
+      <h2>Look for new leads</h2>
       <p>
-        A run collects new leads, lets the AI read them, and sends the email. You can close this
-        page while it works.
+        Iwenna looks for new companies and jobs, and the AI reads them. This can take up to an hour.
+        You can close this page while it works.
       </p>
+      <button
+        type="button"
+        className="main"
+        onClick={start}
+        disabled={!answer || running || starting}
+      >
+        {running ? "Working on it" : starting ? "Starting…" : "Look now"}
+      </button>
       {(error || problem) && (
         <p className="problem" role="alert">
           {error || problem}
         </p>
       )}
-      {!answer && !error && <p className="muted">Loading…</p>}
-      {answer && runs.length === 0 && !starting && (
-        <p className="empty">No runs yet. The first one takes longest, because everything is new.</p>
+      {runs.length > 0 && <Run run={runs[0]} />}
+      {runs.length > 1 && (
+        <details className="details">
+          <summary>Earlier updates</summary>
+          {runs.slice(1).map((run) => (
+            <Run key={run.id} run={run} />
+          ))}
+        </details>
       )}
-      <ol className="runs">
-        {runs.map((run) => (
-          <li key={run.id}>
-            <Run run={run} />
-          </li>
-        ))}
-      </ol>
-    </section>
+    </>
   );
 }
 
@@ -75,10 +71,10 @@ function Run({ run }) {
   const live = run.status === "running";
   return (
     <article className="run">
-      <h2>
+      <h3>
         {dateTime(run.started_at)}
         <span className={`run_status ${run.status}`}>{STATUS[run.status]}</span>
-      </h2>
+      </h3>
       {live && (
         <>
           <p role="status">
@@ -100,7 +96,7 @@ function Run({ run }) {
         ))}
         {!live && run.reads_total > 0 && (
           <li>
-            The {run.model} model read {run.reads_done} of {run.reads_total} new leads
+            The AI read {run.reads_done} of {run.reads_total} leads, with the {run.model} model
           </li>
         )}
         {run.problems.map((text) => (

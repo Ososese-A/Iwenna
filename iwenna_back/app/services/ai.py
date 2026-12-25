@@ -19,8 +19,9 @@ from flask import current_app
 
 from app.models import setting
 from app.services import model_files
-from app.utils.prompt_action import OFFERS, SCHEMA, WORK_TYPES, build_prompt
-from app.utils.text_action import contains_quote
+from app.utils.offers import OFFERS
+from app.utils.prompt_action import SCHEMA, WORK_TYPES, build_prompt
+from app.utils.text_action import contains_quote, plain_sentence
 
 # Load the model once instead of twice, and keep no old answers. For the large model this is the
 # difference between 6 GB and 10 GB of memory. An older engine ignores names it does not know.
@@ -67,14 +68,22 @@ def check_answer(lead, answer):
         quote, work_type, offer = answer["quote"], answer["work_type"], answer["offer"]
     except (ValueError, KeyError, TypeError):
         return None
-    if work_type not in WORK_TYPES or offer not in OFFERS or not isinstance(quote, str):
+    if work_type not in WORK_TYPES or offer not in {*OFFERS, "none"} or not isinstance(quote, str):
         return None
     # The AI may only quote what is really in the source.
-    if not contains_quote(quote, f"{lead['title']} {lead['text']}"):
+    source = f"{lead['title']} {lead['project']} {lead['text']}"
+    if not contains_quote(quote, source):
         return None
+    summary = answer.get("summary")
+    summary = plain_sentence(summary) if isinstance(summary, str) else ""
     if lead["source"] == "sec" and work_type == "software":
         offer = "none"
-    return {"quote": quote.strip(), "work_type": work_type, "offer": offer}
+    return {
+        "quote": quote.strip(),
+        "summary": summary,
+        "work_type": work_type,
+        "offer": offer,
+    }
 
 
 class AI_reader:
@@ -173,7 +182,7 @@ class AI_reader:
             self.log.close()
 
     def read(self, lead):
-        """Returns {quote, work_type, offer}, or None when the answer did not pass the checks."""
+        """Returns {quote, summary, work_type, offer}, or None when the answer did not pass the checks."""
         if self.process.poll() is not None:
             raise AI_Error("The AI engine stopped. See iwenna_data/ai.log.")
         try:

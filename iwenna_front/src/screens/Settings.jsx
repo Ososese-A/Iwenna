@@ -1,5 +1,6 @@
 import { useState } from "react";
 
+import Updates from "../components/Updates";
 import { api } from "../utils/api_action";
 import { gigabytes } from "../utils/format_action";
 import { useLoad, useRepeat } from "../utils/use_load";
@@ -53,10 +54,12 @@ export default function Settings() {
         </p>
       )}
 
+      <Updates />
+
       <h2>AI model</h2>
       <p>
         The AI runs on this computer. Download one model or both, then choose the one to use. A
-        change counts from the next run.
+        change counts from the next update.
       </p>
       {!settings.engine_ready && (
         <p className="problem">The AI engine is not installed. Run setup.ps1 again.</p>
@@ -89,7 +92,7 @@ export default function Settings() {
                 })
               }
             />
-            Send the best new leads to {settings.digest_to} after each run
+            Send what to do today to {settings.digest_to} after each update
           </label>
           <button type="button" onClick={testEmail} disabled={testing}>
             {testing ? "Sending…" : "Send a test email"}
@@ -114,7 +117,7 @@ function Model({ model, chosen, onUse, onDownload, onPause, onRemove }) {
     <article className={chosen ? "model chosen" : "model"}>
       <h3>
         {model.label}
-        {chosen && <span className="mark worth_it">Chosen</span>}
+        {chosen && <span className="mark">Chosen</span>}
       </h3>
       <p>{model.about}</p>
       {status === "downloading" && (

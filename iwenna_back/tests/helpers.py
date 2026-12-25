@@ -50,12 +50,14 @@ def make_tender(number=1, **changes):
 
 READING = {
     "quote": "Construction of 20 health centres",
+    "summary": "Building health centres in Kano State",
     "work_type": "construction",
     "offer": "progress_reporting",
     "model": "large",
 }
 SOFTWARE = {
     "quote": "student records system",
+    "summary": "Build a system for student records",
     "work_type": "software",
     "offer": "information_system",
     "model": "large",

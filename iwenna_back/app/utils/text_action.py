@@ -78,3 +78,34 @@ def looks_like_person(name):
         and all(re.fullmatch(r"[a-z.-]+", word) for word in words)
         and not any(part in word for word in words for part in BUSINESS_WORDS)
     )
+
+
+COUNT = (
+    r"(?:\d[\d,.]*|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|"
+    r"fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|"
+    r"ninety|hundred|thousand)"
+)
+
+
+def plain_sentence(text):
+    """
+    Keep the first sentence of a summary, without numbers. A notice often counts the whole project,
+    while the company won only a part of it, so "Building fifty-two schools" would be wrong.
+    """
+    text = re.split(r"(?<=[a-z)])\. ", text)[0]
+    lots = r"(?:(?:across |in |for |under )?\blots? )?"
+    unit = r"(?:[ -]?(?:km|kilomet(?:er|re)s?|m|met(?:er|re)s?|hectares?|units|sets|pieces)\b(?: of)?|\b)"
+    joined = r"(?:(?: and | to |[ \-\u2010-\u2014]+)"
+    text = re.sub(rf"(?i){lots}\b{COUNT}{joined}{COUNT})*{unit}", " ", text)
+    return re.sub(r"\s+", " ", text).strip(" .,")
+
+
+def short_money(amount, currency):
+    """5538139039.78 NGN becomes ₦5.5 billion."""
+    if not amount:
+        return ""
+    sign = {"NGN": "₦", "USD": "$", "EUR": "€", "GBP": "£"}.get(currency, f"{currency} ")
+    for size, word in ((1e9, " billion"), (1e6, " million")):
+        if amount >= size:
+            return f"{sign}{amount / size:.1f}".removesuffix(".0") + word
+    return f"{sign}{amount:,.0f}"

@@ -12,29 +12,43 @@ function Install($name, $id) {
     if (-not (Get-Command winget -ErrorAction SilentlyContinue)) {
         throw "winget is missing. Install 'App Installer' from the Microsoft Store, then run setup.ps1 again."
     }
+    # winget also reports a failure when the program is already there, so each caller looks for itself.
     winget install --exact --id $id --accept-source-agreements --accept-package-agreements
-    Check "Installing $name"
     Update-Path
 }
+function Test-Python($path) {
+    if (-not $path -or -not (Test-Path $path)) { return $false }
+    try { & $path -c "import sys, venv; sys.exit(not (3, 11) <= sys.version_info[:2] <= (3, 14))" 2>$null } catch { return $false }
+    return $LASTEXITCODE -eq 0
+}
 function Find-Python {
-    # The py launcher skips the Microsoft Store placeholder that only looks like Python.
+    # The one from the last setup comes first, so that an update needs nothing new.
+    $paths = @("$PSScriptRoot\iwenna_back\venv\Scripts\python.exe")
     foreach ($version in "3.13", "3.12", "3.14", "3.11") {
         if (Get-Command py -ErrorAction SilentlyContinue) {
-            $path = try { & py "-$version" -c "import sys; print(sys.executable)" 2>$null } catch { $null }
-            if ($path -and (Test-Path $path)) { return $path }
+            $paths += try { & py "-$version" -c "import sys; print(sys.executable)" 2>$null } catch { $null }
         }
+        $folder = "Python" + $version.Replace(".", "")
+        $paths += "$env:LOCALAPPDATA\Programs\Python\$folder\python.exe", "$env:ProgramFiles\$folder\python.exe"
     }
+    # The Microsoft Store has a placeholder that only looks like Python, so each one is tried.
+    $paths += (Get-Command python -All -ErrorAction SilentlyContinue).Source
+    foreach ($path in $paths) { if (Test-Python $path) { return $path } }
     return $null
 }
 
 # NOTE: STEP 1 - Programs
+Update-Path
 $python = Find-Python
 if (-not $python) {
     Install "Python" "Python.Python.3.13"
     $python = Find-Python
     if (-not $python) { throw "Python is installed, but this window cannot see it yet. Open a new PowerShell window and run setup.ps1 again." }
 }
-if (-not (Get-Command node -ErrorAction SilentlyContinue)) { Install "Node.js" "OpenJS.NodeJS.LTS" }
+if (-not (Get-Command node -ErrorAction SilentlyContinue)) {
+    Install "Node.js" "OpenJS.NodeJS.LTS"
+    if (-not (Get-Command node -ErrorAction SilentlyContinue)) { throw "Node.js was not found. Open a new PowerShell window and run setup.ps1 again." }
+}
 if (-not (Get-Service MongoDB -ErrorAction SilentlyContinue)) { Install "MongoDB" "MongoDB.Server" }
 $mongo = Get-Service MongoDB -ErrorAction SilentlyContinue
 if ($mongo -and $mongo.Status -ne "Running") { Start-Service MongoDB }

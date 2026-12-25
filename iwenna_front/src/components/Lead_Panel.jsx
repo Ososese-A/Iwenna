@@ -71,8 +71,6 @@ export default function Lead_Panel({ leadId, closeTo, linkTo, onChange }) {
         {isCompany ? lead.company : lead.title}
       </h2>
       {isCompany && <p className="panel_title">{lead.title}</p>}
-      <p>{lead.signal}</p>
-
       <Verdict_Buttons
         verdict={lead.verdict}
         disabled={saving}
@@ -84,18 +82,14 @@ export default function Lead_Panel({ leadId, closeTo, linkTo, onChange }) {
         </p>
       )}
 
+      <Guide guide={lead.guide} />
+
       {lead.quote && (
         <figure>
           <blockquote>{lead.quote}</blockquote>
           <figcaption>Word for word from the source</figcaption>
         </figure>
       )}
-      {lead.is_read && isCompany && (
-        <p>
-          <span className="label">What to offer</span> {lead.offer}
-        </p>
-      )}
-
       <a className="button" href={lead.source_url} target="_blank" rel="noreferrer">
         Open the source
       </a>
@@ -137,6 +131,47 @@ export default function Lead_Panel({ leadId, closeTo, linkTo, onChange }) {
         </>
       )}
     </aside>
+  );
+}
+
+function Guide({ guide }) {
+  const [copied, setCopied] = useState(false);
+
+  async function copy() {
+    await navigator.clipboard.writeText(guide.message);
+    setCopied(true);
+  }
+
+  return (
+    <>
+      <h3>In plain words</h3>
+      <p>{guide.meaning}</p>
+      {guide.offer && (
+        <>
+          <h3>What you could offer</h3>
+          <p>{guide.offer}</p>
+        </>
+      )}
+      {guide.steps.length > 0 && (
+        <>
+          <h3>What to do next</h3>
+          <ol className="steps">
+            {guide.steps.map((step) => (
+              <li key={step}>{step}</li>
+            ))}
+          </ol>
+        </>
+      )}
+      {guide.message && (
+        <>
+          <h3>First message</h3>
+          <p className="message">{guide.message}</p>
+          <button type="button" onClick={copy}>
+            {copied ? "Copied" : "Copy the message"}
+          </button>
+        </>
+      )}
+    </>
   );
 }
 

@@ -15,6 +15,7 @@ const LEAD = {
 const DETAIL = {
   ...LEAD, place: "Kano", project: "Schools", reference: "R-1", amount: 5000, currency: "NGN",
   note: "", quote: "20 schools", same_company: [],
+  guide: { meaning: "Builder Ltd won.", offer: "A web app.", steps: ["Find a number."], message: "Good day" },
   score_reasons: [{ text: "In Nigeria", points: 5 }],
 };
 const MODEL = { key: "large", label: "Large (9B)", about: "", bytes: 5e9, bytes_done: 0, status: "missing", error: "" };
@@ -69,6 +70,15 @@ test("a verdict is saved from the lead's panel", async () => {
     expect(screen.getByRole("button", { name: "Worth it" }).getAttribute("aria-pressed")).toBe("true"),
   );
   expect(calls.find((call) => call.method === "PATCH").body).toEqual({ verdict: "worth_it" });
+});
+
+test("a lead says what it means and gives a message to copy", async () => {
+  const user = userEvent.setup();
+  open("/companies/1");
+  expect(await screen.findByText("Builder Ltd won.")).toBeTruthy();
+  await user.click(screen.getByRole("button", { name: "Copy the message" }));
+  expect(await screen.findByRole("button", { name: "Copied" })).toBeTruthy();
+  expect(await navigator.clipboard.readText()).toBe("Good day");
 });
 
 test("typing in the search asks for matching leads", async () => {

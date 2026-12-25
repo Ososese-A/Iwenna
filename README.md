@@ -46,6 +46,27 @@ powershell -ExecutionPolicy Bypass -File .\schedule.ps1 -At 07:00
 The computer has to be on, and you have to be signed in to Windows. If it was off at that time, the
 run starts when it is back on. Turn it off with `.\schedule.ps1 -Remove`.
 
+## What to do with a lead
+
+A company on the list has already won its contract. You are not bidding on it: the company now has
+money and a deadline, so it may buy software from Umaemi. A tender is work that is still open, which
+Umaemi can apply for.
+
+Open a lead to see what it means in plain words, what to offer, what to do next and a first message
+to copy. Then mark it, so Iwenna learns which kinds are worth it.
+
+## Get a new version
+
+Close the Iwenna window first, then:
+
+```powershell
+git pull https://github.com/Ososese-A/Iwenna.git main
+powershell -ExecutionPolicy Bypass -File .\setup.ps1
+powershell -ExecutionPolicy Bypass -File .\start.ps1
+```
+
+Your leads, login, models and `.env` stay as they are.
+
 ## Turn on the daily email
 
 Iwenna sends through the Gmail account that `contact@umaemi.com` is connected to.

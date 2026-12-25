@@ -8,6 +8,7 @@ from app.models import lead as lead_model
 from app.routes.common import as_text, data_response, error_response, json_body
 from app.services.export import leads_csv
 from app.services.scoring import best_per_company
+from app.utils.guide_action import make_guide
 from app.utils.prompt_action import OFFERS
 from app.utils.score_action import is_match
 
@@ -61,6 +62,7 @@ def lead_detail(lead):
                 "score_reasons",
             )  # fmt: skip
         },
+        "guide": make_guide(lead),
         "quote": (lead["reading"] or {}).get("quote", ""),
         "same_company": [lead_summary(other) for other in lead_model.same_company(lead)],
     }

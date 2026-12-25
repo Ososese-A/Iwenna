@@ -43,6 +43,9 @@ def configure_http(app):
         )
         if request.path.startswith("/api/"):
             response.headers["Cache-Control"] = "no-store"
+        elif response.mimetype == "text/html":
+            # The page names the newest files, so an old copy would show the old website.
+            response.headers["Cache-Control"] = "no-store"
         return response
 
     @app.errorhandler(HTTPException)

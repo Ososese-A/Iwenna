@@ -182,4 +182,5 @@ def test_scripts_run_on_computers_that_call_them_plain_text(http, tmp_path, monk
     (tmp_path / "dist" / "site.js").write_text("1")
     answer = http.get("/site.js", headers={"If-None-Match": "*"})
     assert (answer.status_code, answer.mimetype) == (200, "text/javascript")
+    assert http.get("/today").headers["Cache-Control"] == "no-store"
     assert http.get("/").mimetype == "text/html"

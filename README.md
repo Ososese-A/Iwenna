@@ -66,9 +66,10 @@ Close the Iwenna window first, then:
 
 ```powershell
 git pull https://github.com/Ososese-A/Iwenna.git main
-powershell -ExecutionPolicy Bypass -File .\setup.ps1
 powershell -ExecutionPolicy Bypass -File .\start.ps1
 ```
+
+When the code is newer than the website, the start runs the setup first. That takes a minute or two.
 
 Your leads, login, models and `.env` stay as they are. Leads from the first version are read once
 more, up to 120 in each update, so that they get a plain sentence.

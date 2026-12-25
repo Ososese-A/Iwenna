@@ -7,6 +7,27 @@ from flask import jsonify, request, send_from_directory
 from pymongo.errors import PyMongoError
 from werkzeug.exceptions import HTTPException
 
+# Some Windows computers say that .js files are plain text, and browsers then refuse to run them,
+# which leaves an empty page. So the types are fixed here and not looked up on the computer.
+FILE_TYPES = {
+    ".html": "text/html",
+    ".js": "text/javascript",
+    ".css": "text/css",
+    ".svg": "image/svg+xml",
+    ".woff2": "font/woff2",
+}
+
+
+def send_site_file(folder, path):
+    # Always the whole file, so that a browser never keeps an old copy with a wrong type.
+    return send_from_directory(
+        folder,
+        path,
+        mimetype=FILE_TYPES.get(Path(path).suffix.lower(), "application/octet-stream"),
+        conditional=False,
+        etag=False,
+    )
+
 
 def configure_http(app):
     app.logger.setLevel(logging.INFO)
@@ -49,5 +70,5 @@ def configure_http(app):
         if not (dist / "index.html").exists():
             return "The website is not built yet. Run setup.ps1, then start.ps1.", 503
         if path and (dist / path).is_file():
-            return send_from_directory(dist, path)
-        return send_from_directory(dist, "index.html")
+            return send_site_file(dist, path)
+        return send_site_file(dist, "index.html")

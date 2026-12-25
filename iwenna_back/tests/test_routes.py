@@ -137,3 +137,16 @@ def test_the_website_and_its_addresses(app, http, tmp_path):
     assert http.get("/companies/abc").text == "site"
     assert http.get("/api/nothing").status_code == 404
     assert "secret" not in http.get("/../secret.txt").text
+
+
+def test_scripts_run_on_computers_that_call_them_plain_text(http, tmp_path, monkeypatch):
+    import mimetypes
+
+    mimetypes.init()
+    monkeypatch.setitem(mimetypes.types_map, ".js", "text/plain")
+    (tmp_path / "dist").mkdir()
+    (tmp_path / "dist" / "index.html").write_text("site")
+    (tmp_path / "dist" / "site.js").write_text("1")
+    answer = http.get("/site.js", headers={"If-None-Match": "*"})
+    assert (answer.status_code, answer.mimetype) == (200, "text/javascript")
+    assert http.get("/").mimetype == "text/html"

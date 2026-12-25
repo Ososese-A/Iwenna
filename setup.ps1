@@ -59,7 +59,7 @@ Check "Installing the backend packages"
 Step "Building the website"
 Push-Location iwenna_front
 try {
-    npm.cmd ci --no-fund --no-audit
+    npm.cmd ci --omit=dev --no-fund --no-audit
     Check "Installing the website packages"
     npm.cmd run build
     Check "Building the website"

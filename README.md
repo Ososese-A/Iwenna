@@ -73,6 +73,7 @@ Every run also saves a backup in `iwenna_data\backups` and keeps the newest 14.
 
 ## When something is wrong
 
+- **The page is empty**: get the newest code, start Iwenna again and press Ctrl+F5 in the browser.
 - **"MongoDB is not answering"**: open PowerShell as administrator and run `Start-Service MongoDB`.
 - **"The AI engine is not installed"**: run `winget install --id ggml.llamacpp --exact`, open a new
   PowerShell window and start Iwenna again. If it is still not found, run `where.exe llama-server`
@@ -115,6 +116,7 @@ cd iwenna_back
 venv\Scripts\python -m pip install -r requirements-dev.txt
 venv\Scripts\python -m pytest
 cd ..\iwenna_front
+npm ci
 npm test
 ```
 

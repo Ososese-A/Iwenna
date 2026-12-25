@@ -110,7 +110,7 @@ class AI_reader:
             "--ctx-size", "2048",
             "--parallel", "1",
             "--threads", str(config["AI_THREADS"] or max(1, (os.cpu_count() or 4) // 2)),
-            "--n-gpu-layers", "0",
+            "--device", "none",
         ]  # fmt: skip
         flags = 0
         if sys.platform == "win32":
